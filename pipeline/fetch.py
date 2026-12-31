@@ -89,12 +89,39 @@ def drop_partial(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def download(symbols: list[str], actions: bool) -> pd.DataFrame:
+def empty_symbols(df: pd.DataFrame, symbols: list[str]) -> list[str]:
+    have = set(df.columns.get_level_values(0))
+    return [s for s in symbols if s not in have or df[s]["Close"].dropna().empty]
+
+
+def download(symbols: list[str], actions: bool, threads: int | bool = 8) -> pd.DataFrame:
+    """야후는 일부 종목만 조용히 비워 돌려주기도 한다. 빈 종목은 하나씩 다시 받는다."""
+    df = _download(symbols, actions, threads)
+    for attempt in range(3):
+        miss = empty_symbols(df, symbols)
+        if not miss or len(miss) > 20:
+            break
+        log("빈 종목 다시 받기", miss)
+        time.sleep(3 * (attempt + 1))
+        try:
+            more = yf.download(miss, period="5y", interval="1d", auto_adjust=False, actions=actions,
+                               group_by="ticker", threads=False, progress=False)
+        except Exception as e:  # noqa: BLE001
+            log("다시 받기 실패", type(e).__name__)
+            continue
+        got = [s for s in miss if s not in empty_symbols(more, miss)] if more is not None and len(more) else []
+        if got:
+            keep = df.loc[:, ~df.columns.get_level_values(0).isin(got)]
+            df = pd.concat([keep, more.loc[:, more.columns.get_level_values(0).isin(got)]], axis=1).sort_index()
+    return df
+
+
+def _download(symbols: list[str], actions: bool, threads: int | bool) -> pd.DataFrame:
     last = None
     for attempt in range(4):
         try:
             df = yf.download(symbols, period="5y", interval="1d", auto_adjust=False, actions=actions,
-                             group_by="ticker", threads=8, progress=False)
+                             group_by="ticker", threads=threads, progress=False)
             if df is not None and len(df):
                 return df
         except Exception as e:  # noqa: BLE001
@@ -104,7 +131,11 @@ def download(symbols: list[str], actions: bool) -> pd.DataFrame:
 
 
 def fetch_prices(universe: list[dict], currencies: set[str], old: dict | None) -> dict:
-    mk = download(["^GSPC", "^TNX", "KRW=X"], False)
+    # 첫 요청은 스레드 하나로: yfinance 캐시 DB를 여러 스레드가 동시에 만들면 잠긴다
+    need = ["^GSPC", "^TNX", "KRW=X"]
+    mk = download(need, False, threads=False)
+    if empty_symbols(mk, need):
+        raise SystemExit(f"지수·금리·환율을 받지 못해 저장하지 않음: {empty_symbols(mk, need)}")
     spx = drop_partial(mk["^GSPC"]["Close"].dropna().to_frame())["Close"]
     dates = [d.strftime("%Y-%m-%d") for d in spx.index]
     idx = pd.Index(dates)
@@ -422,7 +453,7 @@ def sec_only(u: dict, store: Path) -> str:
         return "fail"
 
 
-def pick(universe, store: Path, budget: int, full: bool):
+def pick(universe, store: Path, budget: int, full: bool, again: bool = False):
     """오래된 순서로 budget 만큼. 새 실적이 나왔을 종목을 먼저 고른다."""
     today = dt.date.today()
     scored = []
@@ -436,7 +467,7 @@ def pick(universe, store: Path, budget: int, full: bool):
             continue
         ts = r["info"].get("earningsTimestampStart")
         due = ts and dt.date.fromtimestamp(ts) < today and r["fetched"] <= (dt.date.fromtimestamp(ts) + dt.timedelta(days=3)).isoformat()
-        if r["fetched"] < today.isoformat():
+        if again or r["fetched"] < today.isoformat():
             scored.append((1 if due else 2, r["fetched"], u))
     scored.sort(key=lambda x: (x[0], x[1], x[2]["t"]))
     return [s[2] for s in scored][: None if full else budget]
@@ -450,6 +481,7 @@ def main(argv=None):
     p.add_argument("--resume", action="store_true", help="오늘 받은 종목은 건너뛴다")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--skip-prices", action="store_true")
+    p.add_argument("--again", action="store_true", help="오늘 이미 받은 재무도 다시 받는다")
     p.add_argument("--sec-only", action="store_true", help="SEC 자료만 다시 받고 끝낸다")
     a = p.parse_args(argv)
     store = Path(a.store)
@@ -471,7 +503,7 @@ def main(argv=None):
             r = list(ex.map(lambda u: sec_only(u, store), universe))
         log("SEC만 갱신", {k: r.count(k) for k in set(r)})
         return
-    todo = pick(universe, store, a.budget, a.full)
+    todo = pick(universe, store, a.budget, a.full, a.again)
     if a.resume:
         today = dt.date.today().isoformat()
         todo = [u for u in todo if (read_json(store / "raw" / f"{u['t']}.json") or {}).get("fetched") != today]

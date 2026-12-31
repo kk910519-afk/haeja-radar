@@ -46,5 +46,19 @@ def test_drop_partial_bar(monkeypatch):
     assert len(f.drop_partial(df)) == 1
 
 
+def test_download_refetches_symbols_that_came_back_empty(monkeypatch):
+    idx = pd.to_datetime(["2026-12-29", "2026-12-30"])
+
+    def frame(v):
+        return pd.concat({k: pd.DataFrame({"Close": x}, index=idx) for k, x in v.items()}, axis=1)
+    replies = [frame({"A": [1.0, 2.0], "^TNX": [None, None]}), frame({"^TNX": [4.0, 5.0]})]
+    asked = []
+    monkeypatch.setattr(f.time, "sleep", lambda s: None)
+    monkeypatch.setattr(f.yf, "download", lambda s, **k: asked.append(list(s)) or replies.pop(0))
+    df = f.download(["A", "^TNX"], False)
+    assert asked == [["A", "^TNX"], ["^TNX"]]
+    assert df["^TNX"]["Close"].tolist() == [4.0, 5.0] and df["A"]["Close"].tolist() == [1.0, 2.0]
+
+
 def test_symbol():
     assert f.ysym("BRK.B") == "BRK-B"

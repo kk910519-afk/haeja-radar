@@ -10,6 +10,10 @@ on:
         description: 수집 실패를 흉내 내 이전 자료 유지와 경고를 점검
         type: boolean
         default: false
+      again:
+        description: 오늘 이미 받은 재무도 다시 받기
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths-ignore: ['**.md', 'docs/**']
@@ -56,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${{ inputs.simulate_failure }}" = "true" ]; then echo "점검용 실패"; exit 1; fi
-          python pipeline/fetch.py --store store --budget 130 --workers 3
+          python pipeline/fetch.py --store store --budget 130 --workers 3 ${{ inputs.again && '--again' || '' }}
           node scripts/compute.ts store next
           node scripts/gate.ts next prev/public-data
           rm -rf public/data && mv next public/data
