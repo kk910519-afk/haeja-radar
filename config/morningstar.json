@@ -1,0 +1,65 @@
+{
+ "_note": "모닝스타가 무료 기사 문구로 공개한 적정가치만 손으로 적는다. 사이트 화면은 자동 수집하지 않는다(자동 접근은 403으로 막혀 있으며 우회하지 않는다). 값은 공개 검색 결과에 노출된 기사 문구에서 확인했다.",
+ "items": {
+  "NVDA": {
+   "fair": 250,
+   "moat": "Wide",
+   "date": "2026-12-24",
+   "published": "2026-12-29",
+   "url": "https://www.morningstar.com/stocks/best-ai-stocks-buy-now",
+   "title": "The Best AI Stocks to Buy Now",
+   "quotedDiscount": 0.43,
+   "note": "무료 기사 문구. 공개 검색 결과에서 확인"
+  },
+  "AVGO": {
+   "fair": 625,
+   "moat": null,
+   "date": "2026-12-24",
+   "published": "2026-12-29",
+   "url": "https://www.morningstar.com/stocks/best-ai-stocks-buy-now",
+   "title": "The Best AI Stocks to Buy Now",
+   "quotedDiscount": 0.36,
+   "note": "무료 기사 문구. 공개 검색 결과에서 확인"
+  },
+  "MSFT": {
+   "fair": 600,
+   "moat": null,
+   "date": "2026-12-24",
+   "published": "2026-12-29",
+   "url": "https://www.morningstar.com/stocks/best-ai-stocks-buy-now",
+   "title": "The Best AI Stocks to Buy Now",
+   "quotedDiscount": 0.22,
+   "note": "무료 기사 문구. 공개 검색 결과에서 확인"
+  },
+  "ADBE": {
+   "fair": 295,
+   "moat": null,
+   "date": "2026-12-24",
+   "published": "2026-12-29",
+   "url": "https://www.morningstar.com/stocks/best-ai-stocks-buy-now",
+   "title": "The Best AI Stocks to Buy Now",
+   "quotedDiscount": 0.29,
+   "note": "무료 기사 문구. 공개 검색 결과에서 확인"
+  },
+  "GOOGL": {
+   "fair": 450,
+   "moat": null,
+   "date": "2026-12-24",
+   "published": "2026-12-29",
+   "url": "https://www.morningstar.com/stocks/best-ai-stocks-buy-now",
+   "title": "The Best AI Stocks to Buy Now",
+   "quotedDiscount": 0.35,
+   "note": "무료 기사 문구. 공개 검색 결과에서 확인"
+  },
+  "META": {
+   "fair": 850,
+   "moat": null,
+   "date": "2026-12-24",
+   "published": "2026-12-29",
+   "url": "https://www.morningstar.com/stocks/best-ai-stocks-buy-now",
+   "title": "The Best AI Stocks to Buy Now",
+   "quotedDiscount": 0.13,
+   "note": "무료 기사 문구. 공개 검색 결과에서 확인"
+  }
+ }
+}

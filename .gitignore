@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.venv/
+.fonts/
+__pycache__/
+.pytest_cache/
+store/
+next/
+prev/
+out/
+public/data/
+shots/
+*.log
+.env*
+lighthouse*/
+lighthouse*.json
