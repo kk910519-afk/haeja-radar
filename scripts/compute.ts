@@ -54,6 +54,7 @@ function weakness(d: Detail): string {
 const spark = (d: Detail) => {
   const a = d.px.slice(-253), o: N[] = [];
   for (let i = a.length - 1; i >= 0; i -= 5) o.unshift(a[i]);
+  if ((a.length - 1) % 5) o.unshift(a[0]); // 상세 화면의 1년 수익률과 시작일을 맞춘다
   return o.map((v) => (ok(v) ? +v.toPrecision(4) : null));
 };
 const row = (d: Detail) => ({

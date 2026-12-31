@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { align, load, useData, type Detail, type Index, type Market, type N } from '../data.ts';
-import { big, date, gapText, has, money, pct, times } from '../format.ts';
+import { big, date, gapText, has, money, pct, times, shortDate } from '../format.ts';
 import { compare, toggleCompare } from '../state.ts';
 import { AsOf, Change, Gauge, Price } from '../ui/bits.tsx';
 import { LineChart, type Series } from '../ui/charts.tsx';
@@ -59,7 +59,7 @@ function Table({ cs, list }: { cs: Detail[]; list: string[] }) {
     ['현재가', (d) => <Price v={d.price} />], ['적정가치 대비', (d) => <><Gauge price={d.price} fair={d.fair} /><b>{gapText(d.disc)}</b></>], ['기본 적정가치', (d) => money(d.fair.base)], ['비관~낙관', (d) => <>{money(d.fair.bear)}<br />{money(d.fair.bull)}</>],
     ['필요한 안전마진', (d) => pct(d.required, 0)], ['총점', (d) => <b class="lg">{d.score.total.toFixed(0)}</b>], ['저평가', (d) => part(d, 'value')], ['해자', (d) => <>{part(d, 'moat')}<small>{d.moat}</small></>], ['성장', (d) => part(d, 'growth')], ['재무건전성', (d) => part(d, 'health')], ['불확실성', (d) => <>{part(d, 'certainty')}<small>{d.unc}</small></>],
     ['1년 수익률', (d) => <Change v={ret(d)} />], ['PER', (d) => times(d.per.now)], ['PER 5년 위치', (d) => (has(d.per.pct) ? `하위 ${pct(d.per.pct, 0)}` : pct(null))], ['PBR', (d) => times(d.pbr)], ['ROIC / ROE', (d) => { const h = d.hist[d.hist.length - 1]; return pct(d.type === 'fin' ? h?.roe : h?.roic); }], ['영업이익률', (d) => (d.type === 'fin' ? '해당 없음' : pct(d.ttm.margin))],
-    ['매출 성장률', (d) => pct(d.gBasis.revCagr)], ['시가총액', (d) => big(d.mcap)], ['10년 10배 조건', (d) => (d.ten ? <>{big(d.ten.target)}<small>연 {pct(d.ten.rates[0].rate)}</small></> : pct(null))], ['재무 기준일', (d) => d.dates.fin],
+    ['매출 성장률', (d) => pct(d.gBasis.revCagr)], ['시가총액', (d) => big(d.mcap)], ['10년 10배 조건', (d) => (d.ten ? <>{big(d.ten.target)}<small>연 {pct(d.ten.rates[0].rate)}</small></> : pct(null))], ['재무 기준일', (d) => shortDate(d.dates.fin).slice(2)],
   ];
   return (
     <section>
